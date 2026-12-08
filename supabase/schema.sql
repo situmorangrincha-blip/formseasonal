@@ -1,11 +1,11 @@
--- Jalankan sekali di Supabase > SQL Editor
-create table if not exists public.seasonal_answers (
-  salesman_id text not null,
-  customer_id text not null,
-  answer      text not null check (answer in ('bisa', 'tidak')),
-  updated_at  timestamptz not null default now(),
-  primary key (salesman_id, customer_id)
+-- Sales Monitor: satu tabel untuk semua data (per depo x tim x slot). Jalankan sekali di Supabase > SQL Editor.
+create table if not exists public.slots (
+  depot text not null,
+  team text not null,            -- 'arjuna' | 'bima' | '*' (database SKU milik depo)
+  slot text not null,
+  payload jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (depot, team, slot)
 );
-
--- Akses hanya lewat server (service role). Tanpa policy = anon key tidak bisa baca/tulis.
-alter table public.seasonal_answers enable row level security;
+-- Kunci aman: tabel hanya bisa dibaca/ditulis lewat Vercel Function (kunci rahasia). Browser tidak punya akses langsung.
+alter table public.slots enable row level security;
